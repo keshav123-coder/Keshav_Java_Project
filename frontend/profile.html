@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - ValentinE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-label {
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .booking-item {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            background: #f8fafc;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">ValentinE</div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <a href="hotels.html" class="btn btn-primary"
+                style="background: transparent; color: var(--primary); border: 1px solid var(--primary);">Book Stay</a>
+            <button onclick="logout()" class="btn btn-primary"
+                style="width: auto; padding: 0.5rem 1rem;">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;">My Profile</h1>
+
+        <div class="card" style="margin-bottom: 3rem;">
+            <div class="card-content">
+                <h2 style="margin-bottom: 1rem; color: var(--primary);">Account Details</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <label>Name</label>
+                        <div id="profileName" style="font-size: 1.2rem; font-weight: 700;">Loading...</div>
+                    </div>
+                    <div>
+                        <label>Username</label>
+                        <div id="profileUsername" style="font-size: 1.2rem; font-weight: 700;">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 1.5rem;">My Bookings</h2>
+        <div id="bookingsList">
+            <!-- Bookings loaded here -->
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <div style="color: var(--success); font-size: 3rem; margin-bottom: 1rem;">&#10004;</div>
+            <h2 style="margin-bottom: 0.5rem;">Payment Receipt</h2>
+
+            <div
+                style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; text-align: left; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Booking ID:</strong> <span id="r_bookingId"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Hotel:</strong> <span id="r_hotelName"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Room:</strong> <span id="r_roomType"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Date:</strong> <span id="r_date"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Guest Name:</strong> <span id="r_guestName"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Guests:</strong> <span id="r_guests">1</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Method:</strong> <span id="r_method"></span>
+                </div>
+                <div class="receipt-total">
+                    Total Amount: <span id="r_amount"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <strong>Status:</strong> <span id="r_status" style="font-weight: bold;"></span>
+                </div>
+            </div>
+
+            <button onclick="closeReceipt()" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'index.html';
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        async function loadProfile() {
+            try {
+                const profile = await API.getProfile(user.username);
+                document.getElementById('profileName').textContent = profile.name;
+                document.getElementById('profileUsername').textContent = profile.username;
+
+                const list = document.getElementById('bookingsList');
+                if (profile.bookings.length === 0) {
+                    list.innerHTML = '<p class="text-muted">No bookings found.</p>';
+                } else {
+                    list.innerHTML = profile.bookings.map((b, index) => `
+                        <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--primary);">
+                            <div class="card-content" style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h3 style="color: var(--primary); font-family: var(--font-heading); margin-bottom: 0.5rem;">${b.hotelName}</h3>
+                                    <p style="font-weight: 700; color: var(--text);">${b.roomType}</p>
+                                    <p style="color: var(--text-muted); margin-top: 0.5rem;">
+                                        ${b.checkIn} &rarr; ${b.checkOut}
+                                    </p>
+                                    <p style="margin-top: 0.5rem; font-size: 1.1rem;">Total: <span style="font-weight: 700;">₹${b.totalAmount}</span></p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="background: ${b.paymentStatus === 'PAID' ? '#dcfce7' : '#ffedd5'}; color: ${b.paymentStatus === 'PAID' ? '#166534' : '#9a3412'}; padding: 0.2rem 0.5rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">${b.paymentStatus}</span>
+                                    <br>
+                                    <button onclick="viewReceipt(${index})" class="btn" style="margin-top: 1rem; font-size: 0.8rem; padding: 0.5rem 1rem; border: 1px solid var(--border);">Receipt</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Store bookings globally for receipt access
+                    window.userBookings = profile.bookings;
+                }
+            } catch (err) {
+                alert('Failed to load profile: ' + err.message);
+            }
+        }
+
+        function viewReceipt(index) {
+            const b = window.userBookings[index];
+            document.getElementById('r_bookingId').innerText = b.id;
+            document.getElementById('r_hotelName').innerText = b.hotelName;
+            document.getElementById('r_roomType').innerText = b.roomType;
+            // Use checkIn/checkOut instead of invalid date
+            document.getElementById('r_date').innerText = b.checkIn + " to " + b.checkOut;
+            document.getElementById('r_guestName').innerText = b.guestName;
+
+            // Add Guest Count (reuse method field or add new div if needed, let's reuse/add)
+            // Note: need to add ID for guests in HTML
+            // document.getElementById('r_guests').innerText = b.guests || 1; 
+
+            document.getElementById('r_amount').innerText = '₹' + b.totalAmount;
+            document.getElementById('r_method').innerText = b.paymentMethod || 'CARD';
+
+            const statusEl = document.getElementById('r_status');
+            statusEl.innerText = b.paymentStatus;
+            statusEl.style.color = b.paymentStatus === 'PAID' ? 'var(--success)' : '#f59e0b';
+
+            // Populate guest count if element exists, else we can append it or just show in GuestName line?
+            // Let's modify HTML first to add Guest Count row
+            if (document.getElementById('r_guests')) {
+                document.getElementById('r_guests').innerText = b.guests || '1';
+            }
+
+            document.getElementById('receiptModal').style.display = 'flex';
+        }
+
+        function closeReceipt() {
+            document.getElementById('receiptModal').style.display = 'none';
+        }
+
+        loadProfile();
+    </script>
+</body>
+
+</html>

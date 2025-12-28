@@ -1,0 +1,1 @@
+java -cp backend/out com.hotel.Main

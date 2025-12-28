@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - ValentinE Luxury Hotels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="brand">ValentinE</div>
+        <div>
+            <a href="login.html" class="btn" style="background: transparent; color: white;">Login</a>
+            <a href="register.html" class="btn btn-primary" style="margin-left: 1rem;">Sign Up</a>
+        </div>
+    </header>
+
+    <div class="hero">
+        <div>
+            <h1>EXPERIENCE ELEGANCE</h1>
+            <p>Discover a world of refined luxury and timeless comfort.</p>
+            <button onclick="enterSite()" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.2rem;">Book
+                Your Stay</button>
+        </div>
+    </div>
+
+    <div class="container" style="padding: 4rem 2rem; text-align: center;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 3rem;">Why Choose Us</h2>
+        <div class="grid">
+            <div class="card" style="text-align: center; border: none; box-shadow: none; background: transparent;">
+                <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">&#9733;</div>
+                <h3 class="card-title">5-Star Service</h3>
+                <p>Impeccable attention to detail and personalized care.</p>
+            </div>
+            <div class="card" style="text-align: center; border: none; box-shadow: none; background: transparent;">
+                <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">&#127869;</div>
+                <h3 class="card-title">Fine Dining</h3>
+                <p>Culinary masterpieces crafted by world-class chefs.</p>
+            </div>
+            <div class="card" style="text-align: center; border: none; box-shadow: none; background: transparent;">
+                <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">&#128716;</div>
+                <h3 class="card-title">Premium Comfort</h3>
+                <p>Spacious suites designed for ultimate relaxation.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="brand" style="margin-bottom: 1rem; color: var(--primary);">ValentinE</div>
+        <p>&copy; 2024 ValentinE Luxury Hotels. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        function enterSite() {
+            // Auto-login as guest
+            const guestUser = {
+                username: "guest",
+                name: "Guest User"
+            };
+            localStorage.setItem('user', JSON.stringify(guestUser));
+            window.location.href = 'hotels.html';
+        }
+    </script>
+</body>
+
+</html>

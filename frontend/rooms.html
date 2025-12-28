@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Room - ValentinE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">ValentinE</div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <a href="profile.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">My
+                Profile</a>
+            <a href="hotels.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">&larr; Back to
+                Hotels</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;">Available Rooms</h1>
+        <div id="roomGrid" class="grid">
+            <!-- Rooms will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1rem;">Confirm Booking</h2>
+            <form id="bookingForm">
+                <input type="hidden" id="selectedRoomId">
+
+                <div class="form-group">
+                    <label>Guest Full Name</label>
+                    <input type="text" id="guestName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="tel" id="mobile" required>
+                        <button type="button" onclick="sendOtp()" class="btn btn-primary" style="width: auto;">Send
+                            OTP</button>
+                    </div>
+                </div>
+
+                <div id="otpSection" class="form-group hidden">
+                    <label>Enter OTP</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="otpInput">
+                        <button type="button" onclick="verifyOtp()" class="btn btn-primary"
+                            style="width: auto; background: var(--success);">Verify</button>
+                    </div>
+                    <small style="color: var(--text-muted)">OTP will appear in server console (Simulated)</small>
+                </div>
+
+                <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Dates & Guests</h3>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Check-in</label>
+                        <input type="date" id="checkIn" required onchange="updateTotal()">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Check-out</label>
+                        <input type="date" id="checkOut" required onchange="updateTotal()">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>Number of Guests</label>
+                    <input type="number" id="guests" min="1" max="5" value="1" required>
+                </div>
+
+                <div id="paymentSection" class="form-group hidden"
+                    style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 1rem;">
+                    <div
+                        style="background: #fdfbf7; padding: 1rem; margin-bottom: 1rem; border-left: 2px solid var(--primary);">
+                        <p>Total Nights: <span id="displayNights" style="font-weight: 700;">1</span></p>
+                        <p>Total Price: <span id="displayTotal"
+                                style="font-weight: 700; color: var(--primary);">...</span></p>
+                    </div>
+
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Payment Method</h3>
+
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="paymentMethod" value="CARD" checked
+                                onchange="togglePayment(this.value)"> Card
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="paymentMethod" value="UPI" onchange="togglePayment(this.value)">
+                            UPI
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="paymentMethod" value="COD" onchange="togglePayment(this.value)">
+                            COD
+                        </label>
+                    </div>
+
+                    <div id="cardSection">
+                        <div class="form-group">
+                            <label>Card Number</label>
+                            <input type="text" placeholder="XXXX XXXX XXXX XXXX" maxlength="19">
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Expiry</label>
+                                <input type="text" placeholder="MM/YY">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>CVV</label>
+                                <input type="text" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="upiSection" class="hidden">
+                        <div class="form-group">
+                            <label>UPI ID</label>
+                            <input type="text" placeholder="example@upi">
+                        </div>
+                    </div>
+
+                    <div id="codSection" class="hidden">
+                        <p style="color: var(--text-muted); font-style: italic;">Pay at hotel reception upon arrival.
+                        </p>
+                    </div>
+                </div>
+
+                <button type="submit" id="confirmBtn" class="btn btn-primary" disabled
+                    style="opacity: 0.5; cursor: not-allowed;">Pay & Book</button>
+                <button type="button" onclick="closeModal()" class="btn"
+                    style="margin-top: 0.5rem; background: #cbd5e1; color: #334155;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <div style="color: var(--success); font-size: 3rem; margin-bottom: 1rem;">&#10004;</div>
+            <h2 style="margin-bottom: 0.5rem;">Booking Confirmed!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Here is your payment receipt</p>
+
+            <div
+                style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; text-align: left; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Booking ID:</strong> <span id="r_bookingId"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Hotel:</strong> <span id="r_hotelName"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Room:</strong> <span id="r_roomType"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Date:</strong> <span id="r_date"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Guest:</strong> <span id="r_guestName"></span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; border-top: 1px dashed #cbd5e1; padding-top: 0.5rem; margin-top: 0.5rem;">
+                    <strong>Total Amount:</strong> <span id="r_amount"
+                        style="color: var(--primary); font-weight: bold;"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>Method:</strong> <span id="r_method"></span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <strong>Status:</strong> <span id="r_status" style="font-weight: bold;"></span>
+                </div>
+            </div>
+
+            <button onclick="closeReceipt()" class="btn btn-primary">Close & View Profile</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const hotelId = urlParams.get('id');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!hotelId) window.location.href = 'hotels.html';
+        if (!user) window.location.href = 'index.html';
+
+        let isVerified = false;
+        let selectedRoomPrice = 0;
+
+        async function loadRooms() {
+            try {
+                const rooms = await API.getRooms(hotelId);
+                const grid = document.getElementById('roomGrid');
+
+                grid.innerHTML = rooms.map(room => `
+                    <div class="card">
+                        <img src="${room.image}" alt="${room.type}" style="width: 100%; height: 200px; object-fit: cover;">
+                        <div class="card-content">
+                            <h3 class="card-title">${room.type}</h3>
+                            <div class="card-price">₹${room.price} / night</div>
+                            ${room.available ?
+                        `<button onclick="openModal('${room.id}', ${room.price})" class="btn btn-primary">Book Now</button>` :
+                        `<button class="btn" style="background: #ef4444; color: white; cursor: not-allowed; opacity: 0.7;">Sold Out</button>`
+                    }
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                alert('Error loading rooms: ' + err.message);
+            }
+        }
+
+        // Modal Logic
+        function openModal(roomId, price) {
+            document.getElementById('selectedRoomId').value = roomId;
+            selectedRoomPrice = price;
+            // Set default dates (today, tomorrow)
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('checkIn').valueAsDate = today;
+            document.getElementById('checkOut').valueAsDate = tomorrow;
+            updateTotal();
+
+            document.getElementById('bookingModal').style.display = 'flex';
+            togglePayment('CARD');
+            document.querySelector('input[name="paymentMethod"][value="CARD"]').checked = true;
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').style.display = 'none';
+            resetForm();
+        }
+
+        function closeReceipt() {
+            document.getElementById('receiptModal').style.display = 'none';
+            window.location.href = 'profile.html';
+        }
+
+        function resetForm() {
+            document.getElementById('guestName').value = '';
+            document.getElementById('mobile').value = '';
+            document.getElementById('otpInput').value = '';
+            document.getElementById('otpSection').classList.add('hidden');
+            document.getElementById('paymentSection').classList.add('hidden');
+            document.getElementById('confirmBtn').disabled = true;
+            document.getElementById('confirmBtn').style.opacity = '0.5';
+            document.getElementById('confirmBtn').style.cursor = 'not-allowed';
+            isVerified = false;
+            // Reset payment method selection and visibility
+            document.querySelector('input[name="paymentMethod"][value="CARD"]').checked = true;
+            togglePayment('CARD');
+        }
+
+        function togglePayment(method) {
+            document.getElementById('cardSection').classList.add('hidden');
+            document.getElementById('upiSection').classList.add('hidden');
+            document.getElementById('codSection').classList.add('hidden');
+
+            if (method === 'CARD') document.getElementById('cardSection').classList.remove('hidden');
+            if (method === 'UPI') document.getElementById('upiSection').classList.remove('hidden');
+            if (method === 'COD') document.getElementById('codSection').classList.remove('hidden');
+        }
+
+        function updateTotal() {
+            const checkIn = new Date(document.getElementById('checkIn').value);
+            const checkOut = new Date(document.getElementById('checkOut').value);
+
+            if (checkOut <= checkIn) {
+                document.getElementById('displayNights').innerText = "Invalid Dates";
+                document.getElementById('displayTotal').innerText = "-";
+                return;
+            }
+
+            const diffTime = Math.abs(checkOut - checkIn);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const total = diffDays * selectedRoomPrice;
+
+            document.getElementById('displayNights').innerText = diffDays;
+            document.getElementById('displayTotal').innerText = '₹' + total;
+        }
+
+        async function sendOtp() {
+            const mobile = document.getElementById('mobile').value;
+            if (!mobile) return alert('Please enter mobile number');
+
+            try {
+                const res = await API.generateOtp(mobile);
+                alert(`OTP Sent! (Check Server Console)\nUse: ${res.otp}`); // Showing OTP here for demo ease
+                document.getElementById('otpSection').classList.remove('hidden');
+            } catch (err) {
+                alert('Failed to send OTP: ' + err.message);
+            }
+        }
+
+        async function verifyOtp() {
+            const mobile = document.getElementById('mobile').value;
+            const otp = document.getElementById('otpInput').value;
+
+            try {
+                const res = await API.verifyOtp(mobile, otp);
+                if (res.valid) {
+                    alert('Mobile Verified! Please enter payment details.');
+                    isVerified = true;
+                    document.getElementById('otpSection').classList.add('hidden');
+                    document.getElementById('paymentSection').classList.remove('hidden');
+
+                    const btn = document.getElementById('confirmBtn');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                } else {
+                    alert('Invalid OTP');
+                }
+            } catch (err) {
+                alert('Verification failed: ' + err.message);
+            }
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isVerified) return alert('Please verify mobile number first');
+
+            const roomId = document.getElementById('selectedRoomId').value;
+            const guestName = document.getElementById('guestName').value;
+            const mobile = document.getElementById('mobile').value;
+            const checkIn = document.getElementById('checkIn').value;
+            const checkOut = document.getElementById('checkOut').value;
+            const guests = document.getElementById('guests').value;
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            try {
+                const res = await API.bookRoom({
+                    hotelId,
+                    roomId,
+                    username: user.username,
+                    guestName,
+                    mobile,
+                    checkIn,
+                    checkOut,
+                    guests,
+                    paymentMethod,
+                    // date: new Date().toISOString() // Removed legacy date
+                });
+
+                closeModal();
+
+                // Show Receipt
+                document.getElementById('r_bookingId').innerText = res.bookingId;
+                document.getElementById('r_hotelName').innerText = "Simulated Hotel"; // Ideally from response or current state, but simplified
+                document.getElementById('r_roomType').innerText = "Simulated Room";
+                document.getElementById('r_date').innerText = new Date().toLocaleDateString();
+                document.getElementById('r_guestName').innerText = guestName;
+                document.getElementById('r_amount').innerText = '₹' + res.totalAmount;
+                document.getElementById('r_method').innerText = res.paymentMethod;
+
+                const statusEl = document.getElementById('r_status');
+                statusEl.innerText = res.paymentStatus;
+                statusEl.style.color = res.paymentStatus === 'PAID' ? 'var(--success)' : '#f59e0b';
+
+                document.getElementById('receiptModal').style.display = 'flex';
+
+            } catch (err) {
+                alert('Booking failed: ' + err.message);
+            }
+        });
+
+        loadRooms();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ValentinE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="brand">ValentinE</div>
+        <a href="index.html" class="btn" style="background: transparent; color: white;">Home</a>
+    </header>
+
+    <div class="hero" style="height: 90vh;">
+        <div class="card"
+            style="width: 100%; max-width: 400px; padding: 1rem; backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.9);">
+            <div class="card-content">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Welcome Back</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" required placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign
+                        In</button>
+                </form>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <a href="register.html" style="font-size: 0.9rem; color: var(--text-muted);">New here? <span
+                            style="color: var(--primary); font-weight: 700;">Create Account</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await API.login(username, password);
+                localStorage.setItem('user', JSON.stringify(res));
+                window.location.href = 'hotels.html';
+            } catch (err) {
+                alert('Login failed: ' + err.message);
+            }
+        });
+    </script>
+</body>
+
+</html>

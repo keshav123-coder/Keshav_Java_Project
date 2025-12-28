@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - ValentinE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="brand">ValentinE</div>
+        <a href="index.html" class="btn" style="background: transparent; color: white;">Home</a>
+    </header>
+
+    <div class="hero" style="height: 90vh;">
+        <div class="card"
+            style="width: 100%; max-width: 400px; padding: 1rem; backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.9);">
+            <div class="card-content">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Join the Club</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" required placeholder="johndoe">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" required placeholder="Choose a secure password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign
+                        Up</button>
+                </form>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <a href="login.html" style="font-size: 0.9rem; color: var(--text-muted);">Already a member? <span
+                            style="color: var(--primary); font-weight: 700;">Sign In</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                await API.register(username, password, name);
+                alert('Registration successful! Please login.');
+                window.location.href = 'index.html';
+            } catch (err) {
+                alert('Registration failed: ' + err.message);
+            }
+        });
+    </script>
+</body>
+
+</html>
